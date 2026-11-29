@@ -75,6 +75,12 @@ TELEMETRY_SIGNALS: list[tuple[str, str, list[str], str | None]] = [
         r"no\s+(?:live\s+)?interaction\s+with\s+other",
     ),
     (
+        "live_llm_agents",
+        r"^agents\s*:\s*(?:#.*)?$",
+        ["openai", "anthropic", "llm", "language model", "api"],
+        r"no\s+(?:third-party\s+)?(?:llm|ai\s+api|data\s+sent\s+to\s+(?:openai|anthropic))",
+    ),
+    (
         "browser_storage",
         r"\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b",
         [],
@@ -177,7 +183,7 @@ def audit_code(code_dir: Path) -> tuple[list[Finding], dict[str, list[str]], dic
             config_surfaces[f"code:{rel}"] = (f, text)
 
         for label, pattern, _, _ in TELEMETRY_SIGNALS:
-            hits = re.findall(pattern, text)
+            hits = re.findall(pattern, text, re.MULTILINE)
             if hits:
                 detected.setdefault(label, []).append(f"{rel} ({len(hits)} hit(s))")
 
@@ -189,6 +195,17 @@ def audit_code(code_dir: Path) -> tuple[list[Finding], dict[str, list[str]], dic
                 )
             else:
                 findings.append(Finding("PASS", "code-config", f"{rel}: `allowRetake: false` is enabled"))
+
+            if not re.search(r"requireAuth\s*:\s*false", text, re.I):
+                findings.append(
+                    Finding(
+                        "WARN",
+                        "code-config",
+                        f"{rel}: `requireAuth: false` not set (bare URL visits without PROLIFIC_PID trigger Google OAuth and store name/email)",
+                    )
+                )
+            else:
+                findings.append(Finding("PASS", "code-config", f"{rel}: `requireAuth: false` is set"))
 
             if not re.search(r"opt[_-]?out|do not wish to participate|decline", text, re.I):
                 findings.append(

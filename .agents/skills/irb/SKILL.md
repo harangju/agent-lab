@@ -14,9 +14,10 @@ Your job is to produce an Exempt IRB submission that clears review cleanly on th
 1. **Read the PI's private profile** (outside any public skill repo):
    - Check `~/.config/agent-lab/irb-profile.md` first, then a gitignored `irb-profile.md` in the project if present.
    - If neither exists, ask the PI for the missing boilerplate once (name, affiliation, email, default funding label/account, CITI training date, institution) and offer to save it to `~/.config/agent-lab/irb-profile.md` using [references/profile.example.md](references/profile.example.md).
-2. **Load the institution guide**:
+2. **Load the institution and platform guides**:
    - Read `references/institutions/<id>.md` matching the profile's institution (default: [references/institutions/jhu-hirb.md](references/institutions/jhu-hirb.md)).
    - If the institution has no file yet, work from the portal fields the user provides and offer to save a new file under `references/institutions/`.
+   - If the study is hosted on a platform with a reference guide (e.g., [references/platforms/pairit.md](references/platforms/pairit.md)), read it before drafting privacy, storage, auth, LLM-agent, or post-payout deletion language.
 3. **Check existing repo conventions**:
    - Inspect any existing `irb/` (or `notes/human/irb/`) folder, `README.md`, `CONTEXT.md`, study design/preregistration docs, and experiment code/configs (`experiment.yaml`, HTML/JS templates, Qualtrics exports).
    - **Existing project files win on layout.** If a project already has its own `sources/build_attachments.py`, keep using or updating it unless the user asks to migrate to `<skill-dir>/scripts/build_docx.py`.

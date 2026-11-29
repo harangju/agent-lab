@@ -39,6 +39,7 @@ Check specifically for mismatches on:
 - Recruitment platform vs. hosting platform (e.g., Prolific vs. Qualtrics/Pairit)
 - Consent wording parity across 8.1, 8.2, 9.6, and live consent screen (including opt-out button)
 - Telemetry & UI behaviors present in code (tab visibility/blur/focus, mouse/dwell, audio chimes, chat, timers, localStorage, Prolific demographics, retake lock) vs. what the IRB claims is collected and NOT collected
+- Platform-specific truth (e.g. Pairit): live `agents:` LLM API calls disclosed if present; `requireAuth: false` set if protocol promises no Google name/email collection; IP claims distinguish study database from standard rotating cloud HTTP logs; post-payout deletion workflow matches platform capabilities (`pairit data delete` before `pairit config delete`)
 - Survey optionality (skip / "Prefer not to answer") and open-text/chat no-PII reminders
 
 Return a concise bullet list grouped into:
