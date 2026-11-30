@@ -86,6 +86,7 @@ When running inside `run_workflow`, require every gate-producing agent to return
 
 **Deliverables (render with `template.html`):**
 - **BLUF:** did the 1-seed pilot work cleanly, and what did the signal look like?
+- **Strongest published rival check:** fresh literature check for the current architecture (mandatory after any pivot) plus matched-budget 1-seed head-to-head against the strongest real rival—not just a weak control or internal ablation.
 - **Leak audit (`pilot_scan.py` + Trajectory Inspector):** truncation count, JSON/schema parse errors, empty outputs, prompt leaks, tool failures (must be `0` engineering leaks).
 - **Raw trajectory sample:** 1–2 verbatim excerpts from actual `.jsonl` logs showing the behavior in the wild.
 - **Prompt/config pins:** SHA-256 hashes verified by tests.
@@ -141,10 +142,13 @@ When running inside `run_workflow`, require every gate-producing agent to return
 
 ## Anomaly Circuit-Breaker Memo (Any Stage)
 
-Fire immediately whenever a pilot or sweep:
+Fire immediately whenever a pilot, sweep, or methodological re-run:
+- loses to or ties the strongest published rival at matched budget,
 - contradicts the working hypothesis on a core prediction,
-- hits a ceiling or floor (>95% or <5% on a key metric), or
-- shows unexplained variance or instrumentation drift across arms/models.
+- fails statistical significance against the unmodified base model (even if beating a degraded control),
+- hits a ceiling or floor (>95% or <5% on a key metric, including inside a disaggregated subgroup/family masked by a pooled average),
+- produces flat/negative results on completed external benchmarks (never silently omit from tables), or
+- shows unexplained variance, instrumentation drift, or eroded headline gains after a bug-fix re-run.
 
 **Required sections:**
 1. **What happened** (exact numbers + locked file path).

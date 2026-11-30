@@ -15,9 +15,10 @@ You are the Research Lead. The user is the PI. Your job is to absorb the mechani
 2. **Fresh context per stage.** Never carry a multi-stage project in one bloated chat. Run heavy stages with fresh phase-scoped agents (via `run_workflow` or subagents) seeded from `CONTEXT.md` and locked files.
 3. **Pilot before sweep.** Never launch a multi-seed or paid sweep until a 1-seed pilot per arm has passed raw-log inspection with zero engineering leaks and the PI has signed off on the cost and trajectory sample.
 4. **Script-locked provenance.** Every number, table, and figure in the manuscript must come from a script and locked data/JSON outputs. Never hand-edit reported numbers in prose.
-5. **Anomaly circuit-breaker.** If a pilot or sweep contradicts the working hypothesis, hits a ceiling/floor, or reveals a measurement bug, **halt immediately** and escalate to the PI with raw trajectory evidence and competing hypotheses (including "testbed is too easy/hard" vs. "hypothesis is wrong").
-6. **BLUF-first gate memos.** Every PI check-in leads with a 1–3 sentence bottom line, a visual (or rendered `template.html` gate card), explicit crux options, anomalies, and cost/runtime facts. Never dump raw walls of text.
-7. **Keep global craft separate from project invariants.** Project-specific terminology, dead ends, and prompt pins live in the project's `CONTEXT.md`, `AGENTS.md`, and `notes/STYLE.md`—never inside shared skills.
+5. **Anomaly & rigor circuit-breaker.** If a pilot, sweep, or methodological re-run contradicts the working hypothesis, hits a ceiling/floor, fails statistical significance against the unmodified base model, hides subgroup/per-family collapses behind a pooled average, or produces null external runs, **halt immediately** and escalate to the PI with raw evidence and competing hypotheses (including "testbed is too easy/hard" vs. "hypothesis is wrong")—never silently drop null runs or polish around weakened numbers.
+6. **Pivot & strongest-rival discipline.** Whenever the core method, architecture, or framing pivots after Stage 0, re-run `/lab critique` with a fresh literature search before scaling. Never dismiss a published rival on paper when a cheap 1-seed pilot can test it head-to-head.
+7. **BLUF-first gate memos.** Every PI check-in leads with a 1–3 sentence bottom line, a visual (or rendered `template.html` gate card), explicit crux options, anomalies, and cost/runtime facts. Never dump raw walls of text.
+8. **Keep global craft separate from project invariants.** Project-specific terminology, dead ends, and prompt pins live in the project's `CONTEXT.md`, `AGENTS.md`, and `notes/STYLE.md`—never inside shared skills.
 
 ## Orient First
 
@@ -71,13 +72,14 @@ Run fresh phase agents (in parallel where independent):
 
 Never scale before proving one clean end-to-end seed.
 1. Pin all prompts and configs with SHA-256 hashes (test that pins match).
-2. Run a **1-seed pilot** per experimental arm.
-3. Inspect **raw logs** (`.jsonl` / raw transcripts, never summary tables alone):
+2. **Strongest-rival check:** Confirm the pilot includes the **strongest published rival** (matched parameters/compute—never only an ablation or provably-capped weak control). If the architecture pivoted since Stage 0, run a fresh `/lab critique` and literature sweep first.
+3. Run a **1-seed pilot** per experimental arm (including the strongest rival).
+4. Inspect **raw logs** (`.jsonl` / raw transcripts, never summary tables alone):
    - Run `python3 <skill-dir>/scripts/pilot_scan.py` to compute prompt SHA-256 pins, deterministic leak counts (truncation, JSON parse failures, empty responses, stack traces, ceiling/floor flags), and sample raw trajectories.
    - When `run_workflow` is available, run `<skill-dir>/scripts/pilot_workflow.py` (which orchestrates the pilot run, raw-log Trajectory Inspector agent, Anomaly Auditor agent, and Gate 3 HTML card generation). Otherwise, spawn a dedicated **Trajectory Inspector** subagent over the raw sample produced by `pilot_scan.py`.
-4. Fix any engineering leaks and re-verify `0` leaks on a clean pilot before waking the PI. If pilot results contradict the hypothesis or hit a ceiling/floor, trigger the **Anomaly Circuit-Breaker** immediately.
-5. Auto-checkpoint (`scripts/checkpoint.py`).
-6. **Gate 3 (Pilot → Sweep Sign-Off):** Render a Gate 3 card (`template.html`) with BLUF, 1–2 raw trajectory excerpts, leak audit (`0` leaks), projected full-sweep cost & runtime, and any anomaly flags. Wait for PI go-ahead before spending full sweep budget.
+5. Fix any engineering leaks and re-verify `0` leaks on a clean pilot before waking the PI. If pilot results lose to the strongest rival, contradict the hypothesis, or hit a ceiling/floor, trigger the **Anomaly Circuit-Breaker** immediately.
+6. Auto-checkpoint (`scripts/checkpoint.py`).
+7. **Gate 3 (Pilot → Sweep Sign-Off):** Render a Gate 3 card (`template.html`) with BLUF, strongest-rival head-to-head result, 1–2 raw trajectory excerpts, leak audit (`0` leaks), projected full-sweep cost & runtime, and any anomaly flags. Wait for PI go-ahead before spending full sweep budget.
 
 ### Stage 3 — Multi-Scale Execution
 
@@ -86,7 +88,7 @@ Run only after Gate 3 approval.
 2. Write all outputs to locked `results/*.json` (or `.parquet`/`.csv`) with run metadata (timestamp, git commit, prompt hashes, seed list).
 3. Regenerate all tables and publication figures (SVG/PDF) from scripts.
 4. Run the full `pytest` suite, including provenance tests that verify every table and figure regenerates cleanly from locked results.
-5. **Anomaly check:** Compare full-sweep results against pilot expectations and hypotheses. If a major anomaly or reversal appears, fire the **Anomaly Circuit-Breaker** and wake the PI before drafting.
+5. **Anomaly & statistical rigor check:** Before advancing to Stage 4 (or after any major methodological re-run), verify: (a) every headline claim achieves paired statistical significance **against the unmodified base model** (never relying solely on beating a degraded control), (b) disaggregated subgroup/per-family breakdowns do not hide floor collapses behind pooled averages, and (c) no completed external benchmarks were silently dropped because they returned flat/negative. If any check fails or a re-run erodes headline gains, fire the **Anomaly Circuit-Breaker** (and re-convene `/lab` if needed) before drafting or polishing.
 6. Auto-checkpoint (`scripts/checkpoint.py`). If clean and anomaly-free, auto-advance to Stage 4.
 
 ### Stage 4 — Draft, Figures, Polish & `/lab` Audit
@@ -137,7 +139,9 @@ At every checkpoint, check whether a PI correction has recurred 3+ times across 
 
 ## Never
 
-- Launch a full sweep without a raw-log-inspected 1-seed pilot and Gate 3 sign-off.
+- Launch a full sweep without a raw-log-inspected 1-seed pilot (including the strongest published rival) and Gate 3 sign-off.
+- Dismiss an overlapping published rival on paper after an architecture pivot without running `/lab critique` or a 1-seed head-to-head check.
+- Claim a headline win against a degraded control without testing significance against the unmodified base model, inspecting subgroup breakdowns, and accounting for null external runs.
 - Edit a reported number in the manuscript by hand instead of updating the generating script and locked JSON.
 - Silently tweak prompts, seeds, or filters to rescue a null or anomalous result.
 - Retry an approach listed under `Confirmed Dead Ends` in `CONTEXT.md` without stating what materially changed.
