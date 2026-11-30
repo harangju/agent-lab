@@ -92,3 +92,16 @@ Every item below has triggered real HIRB revision requests on past exempt Prolif
 
 11. **Post-determination progress report.**
     - Exempt determinations expire (typically after 2 years) and require a **Progress Report at least 6 weeks prior to the expiration date**; if missed, all research *including data analysis* must stop immediately.
+
+12. **Voluntariness vs. item skipping, plus pro-rated early-withdrawal pay (`8.1` / `8.2` / `9.5` / `14.12`).**
+    - State prominently in the consent opening and risks section that participation is **completely voluntary** and stopping early carries **no penalty** (returning an incomplete submission on Prolific does not trigger a rejection or affect approval rating). Keep this clearly separate from the item-level `"Prefer not to answer"` option so reviewers do not read them as conflated.
+    - Clarify how early withdrawal affects compensation: full pay is issued upon submitting the completion code, and participants who withdraw early after starting may message the study team via Prolific's anonymous messaging system for **pro-rated partial compensation** (via Prolific's bonus/partial-payment mechanism).
+
+13. **Two-platform data split & concrete unlinking window (`8.1` / `9.5` / `15.1.1`).**
+    - When recruiting on Prolific and hosting elsewhere (e.g., Pairit or Qualtrics), explicitly state: (1) what Prolific holds (account/payout details never shared with researchers) vs. what the host platform stores (study responses temporarily keyed to a URL-passed pseudonymous `PROLIFIC_PID`), (2) that neither exposes direct identity to researchers, and (3) a **concrete post-collection unlinking and purge window** (e.g., within 2 weeks of closing data collection, strip Prolific IDs, replace with random study IDs, delete raw files from the host platform, and retain only de-identified exports on encrypted JHU OneDrive).
+
+14. **Indirect re-identification from demographic/occupation + free-text combos (`9.5` / `15.1.0` / `15.1.1`).**
+    - Whenever collecting occupational category, career level, or job/background free text, acknowledge the low risk of indirect re-identification in `15.1.0` and specify four mitigations in `9.5`/`15.1.1`/`8.2`: (1) broad dropdown categories + `"Prefer not to answer"` on every item, (2) no-PII instruction + pre-analysis redaction of identifying details, (3) aggregate-only reporting with **small-cell suppression** (collapsing or suppressing rare demographic/occupation cells with `<5` participants), and (4) **no verbatim publication or external sharing of raw free-text responses**.
+
+15. **Task frustration / feelings of inadequacy (`9.5` / `15.1.0` / `15.1.1`).**
+    - For cognitively demanding, unfamiliar, or timed tasks, explicitly list mild frustration or feelings of inadequacy as a minimal psychological discomfort in `15.1.0` and consent (`8.2`), and document matching mitigations in `9.5`/`15.1.1`: scaffolded onboarding/unscored practice trials, upfront note that no specialized prior experience is expected, non-evaluative framing (and accuracy-independent base pay where applicable), explicit debriefing reassurance that missed items reflect study design rather than ability, and voluntary withdrawal at any time.
