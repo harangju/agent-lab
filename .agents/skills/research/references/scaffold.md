@@ -68,10 +68,11 @@ Project-level operational rules for all agents working in this repository.
 - Never dump walls of text; surface only decisions, anomalies, and verified facts.
 
 ## Experimental Discipline
-- **1-seed pilot before scaling:** Never launch a multi-seed or paid sweep before validating 1 seed per arm, inspecting raw logs directly, and receiving PI Gate 3 sign-off.
+- **Strongest-rival 1-seed pilot before scaling:** Never launch a multi-seed or paid sweep (or scale after an architecture/framing pivot) before checking recent literature, piloting 1 seed per arm against the **strongest published rival** (never only a weak/strawman control), inspecting raw logs directly, and receiving PI Gate 3 sign-off; proactively suggest `/lab critique` after pivots and major re-runs.
+- **Unmodified-base significance & subgroup checks:** Never claim a headline win without verifying statistical significance against the unmodified base model (not just a degraded control), inspecting disaggregated subgroup/per-family breakdowns for hidden floor collapses, and accounting for all completed null external runs.
 - **Diagnose raw logs first:** Inspect raw `.jsonl` / trajectory outputs before proposing fixes or interpretations.
 - **Pin prompts and configs:** Lock prompt templates and run configs with SHA-256 hashes tested in `tests/`.
-- **Anomaly circuit-breaker:** If results contradict the hypothesis or hit a ceiling/floor, stop and escalate with raw evidence. Never silently tweak prompts or filters to rescue an effect.
+- **Anomaly circuit-breaker:** If results contradict the hypothesis, hit a ceiling/floor, or weaken after a bug-fix re-run, stop and surface the broken claim immediately rather than polishing prose or tables around it. Never silently tweak prompts or filters to rescue an effect.
 
 ## Manuscript & Provenance
 - **No hand-edited numbers:** Every reported statistic, table, and figure must be generated from scripts reading locked `results/` outputs.
