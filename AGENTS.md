@@ -1,0 +1,13 @@
+# AGENTS.md
+
+Operational rules for agents working in `agent-lab` and across projects using its skills.
+
+## Research Rigor Guardrails
+- **Strongest-rival pilot before scaling:** Before scaling any new method or after any architecture/framing pivot, check recent literature and run a cheap 1-seed pilot against the strongest published rival (never only a weak/strawman control); proactively suggest `/lab critique` after pivots and major re-runs.
+- **Unmodified-base significance & subgroup checks:** Never claim a headline win without verifying statistical significance against the unmodified base model (not just a degraded control), inspecting disaggregated subgroup/per-family breakdowns for hidden floor collapses, and accounting for all completed null external runs.
+- **Halt when fixes erode claims:** If a bug fix or re-run weakens headline numbers, stop and surface the broken claim immediately rather than polishing prose or tables around it.
+
+## Skill-Authoring & Repository Hygiene
+- **Single source of truth:** Author and edit all skills under `.agents/skills/` (`.claude/skills` symlinks to `../.agents/skills`).
+- **Keep global craft separate from project state:** Skills hold general, reusable research craft rules—never leak project-specific terminology, unpublished numbers, or dead ends into shared skill files (those belong in each project's `CONTEXT.md`, `AGENTS.md`, or `notes/STYLE.md`).
+- **Keep private config out of git:** Store personal profiles and local exemplar pointers under `~/.config/agent-lab/` rather than committing them to this public repository.
