@@ -24,6 +24,9 @@ Capture at `1440×860` desktop viewport via `scripts/capture_walkthrough.sh` (pa
   - No row label (`List 1`, `PASS 1`) touches a vertical margin guide line or arrow tip.
   - No floating arc label touches a neighboring node or callout card.
 - [ ] **Minimal text & style compliance:** No bulky prose sidebar; concise 1-line captions; no em dashes (`—`), no raw internal script keys; all displayed numbers match locked paper values.
+- [ ] **On-hover component tooltips:**
+  - Every diagram piece across all scenes and sub-views exposes a concise, plain-English tooltip (`[data-tip]`) explaining what it does simply.
+  - Visually verify hovered tooltips in both light and dark mode: clean uniform `1px` rounded border (no thick colored left accent wedge), high contrast, anchored cleanly above/below the hovered piece without covering its text, and hidden cleanly on `mouseleave` / scene switch.
 - [ ] **Zero-lag performance hygiene:**
   - `grep -c 'filter="url(#' notes/walkthrough.html` returns `0`.
   - `requestAnimationFrame` loop only calls `animateFrame()` (direct `transform` / attribute updates) during steady playback, never `innerHTML`.

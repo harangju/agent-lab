@@ -21,7 +21,7 @@ Every walkthrough must open directly offline in any browser (zero external build
 ## 1. Visual & Spatial Rules (Non-Negotiable)
 
 - **Crisp 2D vector animation, not 3D:** Default to a flat 2D vector stage. Avoid 3D camera orbit unless the user explicitly demands 3D—3D forces manual rotation, foreshortens text, and hides labels behind oblique planes.
-- **Canvas-first, minimal text:** Do not build a 400px prose essay sidebar. Use a slim top scene-stepper bar, one short heading + one-line caption with inline toggle pills, a full-width 2D SVG stage (`viewBox="0 0 1160 560"`), and a compact bottom playback/scrubber dock.
+- **Canvas-first, minimal text + plain-English hover tooltips:** Do not build a 400px prose essay sidebar. Use a slim top scene-stepper bar, one short heading + one-line caption with inline toggle pills, a full-width 2D SVG stage (`viewBox="0 0 1160 560"`), and a compact bottom playback/scrubber dock (`Hover any piece to inspect · ← / → switch scenes · Space play/pause`). Give **every diagram piece** (nodes, cards, bars, cells, rows, timeline segments) a concise, jargon-light **on-hover tooltip** explaining what it does simply (see [references/engine-patterns.md](references/engine-patterns.md) Section 6): a clean, theme-aware floating card with a uniform `1px` rounded border (no thick colored left-border stripe), anchored above or below the hovered piece so it never covers the piece's own text, plus a short click hint when the piece is interactive.
 - **Top-down, left-to-right reading flow:**
   - Place the **Question, Prompt, or Input Sentence at the top** so the reader sees the task first.
   - Align **Lists / Inputs (top → bottom)** directly across from **Passes / Stages (top → bottom)** so connecting wires run straight across with zero crossing X tangles.
@@ -62,4 +62,5 @@ Read [references/visual-qa.md](references/visual-qa.md). Never deliver a walkthr
 - Hardcode light-only hex fills, strokes, or text colors in SVG markup or JS instead of theme-aware CSS custom properties, or ship without visually inspecting dark mode (`?theme=dark`).
 - Flip vertical ordering between input lists (top-down) and model passes (bottom-up) so connecting wires cross in an X.
 - Put a dense prose essay sidebar beside the diagram or use abstract `Box A → Box B` placeholders instead of real examples from the paper.
+- Omit plain-English on-hover tooltips on diagram pieces, or style rounded tooltips with a thick colored `border-left` accent bar (use a clean uniform `1px` border all around).
 - Ship without visually inspecting headless-Chrome screenshots of every scene, dark mode, and compact/failure toggle states.

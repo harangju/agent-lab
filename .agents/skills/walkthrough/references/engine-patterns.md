@@ -166,3 +166,72 @@ function animateFrame() {
 - Keep `>= 32–40px` horizontal/vertical clearance for connected arrows so arrowheads (`markerWidth="8" markerHeight="8"`) and gliding pulses never collide.
 - For dense inline modes (e.g., collapsing multiple rows onto one horizontal strip), calculate exact cumulative widths (`sum(tokenW + gap)`) so every inline connector pill sits with `>= 4–6px` clean gutter on both sides and fits well inside its container.
 - Route wires *around* intermediate chips (`A → rel → B` as two short edge-to-edge segments) rather than drawing one wire straight through `rel`'s text.
+
+## 6. Plain-English On-Hover Component Tooltips
+
+Give every visual piece in every scene and sub-view (boxes, summation nodes, matrix/lattice cells, table/token rows, chart bars, timeline segments, gate cards) a concise, plain-English on-hover tooltip that explains *what the component does simply* (1–2 jargon-light sentences, plus an optional click hint for interactive elements).
+
+### Styling & Visual Discipline
+- **Uniform `1px` rounded border — no thick colored left stripe:** Use a crisp `1px solid var(--border-strong)` border all around (`border-radius: 11px`) with soft elevation (`--tip-shadow`) and automatic light/dark tokens (`--tip-bg`, `--tip-shadow`, `--tip-row-hover`). Never add a thick `border-left: 4px solid ...` accent bar on a rounded tooltip (it creates curved color wedges at the corners).
+- **Zero SVG filters & tactile hover feedback:** Style `.has-tip { cursor: help; }`, `.has-tip.clickable { cursor: pointer; }`, `.has-tip:hover > .box-main, .has-tip:hover > .tip-hit { stroke-width: 2.5; }`, and `.has-tip:hover > .tip-row-bg { fill: var(--tip-row-hover); }`. Put `pointer-events="none"` on decorative overlays drawn on top of a hoverable box/card so hovering anywhere inside triggers the tooltip cleanly.
+- **Keep `requestAnimationFrame` untouched:** Tooltips live in a single fixed HTML `<div id="hoverTip" class="hover-tip" role="tooltip" aria-hidden="true">` outside the SVG and update only on `mousemove` / `mouseleave` / `buildScene()`.
+
+```css
+.hover-tip {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 60;
+  max-width: 328px; min-width: 210px;
+  padding: 10px 13px 11px;
+  border-radius: 11px;
+  background: var(--tip-bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--tip-shadow);
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  backdrop-filter: blur(10px);
+}
+.hover-tip.visible { opacity: 1; transform: translate3d(0, 0, 0); }
+```
+
+### Registry Pattern & Non-Overlapping Placement
+Store tooltip payloads in a `liveTips = []` array reset inside `buildScene()` and attach only an integer `data-tip="${id}"` attribute onto each SVG `<g class="has-tip">` via `makeToken`/`makeBox` (`opts.tip`, `opts.tipHint`) or a `wrapTip(innerSvg, title, body, hint)` helper:
+
+```js
+let liveTips = [];
+function registerTip(title, body, hint = '') {
+  const id = liveTips.length;
+  liveTips.push({ title, body, hint });
+  return id;
+}
+function wrapTip(innerSvg, title, body, hint = '') {
+  return `<g class="has-tip" data-tip="${registerTip(title, body, hint)}">${innerSvg}</g>`;
+}
+
+function positionTipForElement(el, clientX, clientY) {
+  const pad = 12, gap = 10;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const { width: tw = 280, height: th = 84 } = hoverTip.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  let x, y;
+  if (rect.height < 300) {
+    // Anchor centered above/below normal boxes, or at cursor X above/below wide rows
+    x = rect.width < 560 ? (rect.left + rect.width / 2 - tw / 2) : (clientX - tw / 2);
+    if (rect.top - gap - th >= pad) y = rect.top - gap - th;
+    else if (rect.bottom + gap + th <= vh - pad) y = rect.bottom + gap;
+    else y = clamp(clientY + 16, pad, vh - th - pad);
+  } else {
+    x = clientX + 14; y = clientY + 16;
+    if (x + tw > vw - pad) x = clientX - tw - 14;
+    if (y + th > vh - pad) y = clientY - th - 14;
+  }
+  hoverTip.style.left = `${Math.round(clamp(x, pad, Math.max(pad, vw - tw - pad)))}px`;
+  hoverTip.style.top = `${Math.round(clamp(y, pad, Math.max(pad, vh - th - pad)))}px`;
+}
+```
+
+- Delegate hover with `svgScene.addEventListener('mousemove', ...)` using `e.target.closest('[data-tip]')`, and call `hideTip()` on `mouseleave`, `buildScene()`, `scroll`, and `resize`.
+- Include `Hover any piece to inspect` in the bottom dock hint so readers discover the tooltips immediately.
