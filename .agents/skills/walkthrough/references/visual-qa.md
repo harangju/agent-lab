@@ -4,13 +4,18 @@ Inspect **every captured PNG** with `read_file` before reporting back. Never rel
 
 ## Required Captures
 
-Capture at `1440×860` desktop viewport via `scripts/capture_walkthrough.sh`:
-1. Every scene in its default state (`scene=0` through `scene=N-1`).
+Capture at `1440×860` desktop viewport via `scripts/capture_walkthrough.sh` (pass `theme=light` / `theme=dark` explicitly so captures are deterministic regardless of host OS appearance):
+1. Every scene in light mode (`scene=0&theme=light` through `scene=N-1&theme=light`).
 2. Every layout/failure toggle that rearranges tokens—especially **compact/inline modes**, **reset/failure modes**, and **patching/scrubbed states**.
+3. Dark mode (`theme=dark`) for at least Scene 1 (`s1_dark:scene=0&theme=dark`) plus one dense/control scene and any custom chart/heatmap scene.
 
 ## Audit Checklist
 
-- [ ] **Top navigation bar:** All scene tabs fit in one crisp row with zero horizontal scrollbar or clipped tab labels.
+- [ ] **Top navigation bar:** All scene tabs and the compact light/dark toggle fit in one crisp row with zero horizontal scrollbar or clipped tab labels.
+- [ ] **Light & dark mode:**
+  - Automatically follows OS `prefers-color-scheme: dark`, supports the manual toggle, and honors `?theme=light|dark`.
+  - Both light and dark screenshots inspected: high-contrast text on every token, card, and axis; zero white or pastel light-only patches stranded on the dark stage; crisp wires, arrowheads, and halos on both canvases.
+  - `capture_walkthrough.sh` reports `prefers-color-scheme: dark count` `>= 1`.
 - [ ] **Reading order:** Each scene reads naturally **top-down, left-to-right** (Question/Input at top, stages/passes progressing downward, Output at bottom-right). No inverted list-vs-pass ordering that forces crossing X wires.
 - [ ] **Arrow clarity:** Arrowheads are crisp and legible (`8×8`), connectors have generous length (`>= 32px` where possible), and no pulse circle covers an arrowhead or start dot.
 - [ ] **Zero overlaps:**

@@ -4,7 +4,7 @@
 #   bash capture_walkthrough.sh <html-path> <out-dir> "name1:query1" "name2:query2" ...
 # Example:
 #   bash capture_walkthrough.sh notes/walkthrough.html /tmp/wt_qa \
-#     "s1:scene=0" "s1_buried:scene=0&s1Layout=buried" "s2:scene=1"
+#     "s1_light:scene=0&theme=light" "s1_dark:scene=0&theme=dark" "s1_buried:scene=0&theme=light&s1Layout=buried" "s2:scene=1&theme=light"
 
 set -euo pipefail
 
@@ -62,3 +62,5 @@ done
 
 FILTER_COUNT="$(grep -c 'filter="url(#' "$HTML_PATH" || true)"
 echo "SVG filter=\"url(# count: ${FILTER_COUNT}"
+DARK_MODE_COUNT="$(grep -cE 'prefers-color-scheme:[[:space:]]*dark' "$HTML_PATH" || true)"
+echo "prefers-color-scheme: dark count: ${DARK_MODE_COUNT}"

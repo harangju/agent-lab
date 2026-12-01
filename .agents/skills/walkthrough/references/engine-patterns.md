@@ -2,15 +2,77 @@
 
 Reference architecture for self-contained, zero-dependency, 60–120fps 2D SVG walkthroughs (`notes/walkthrough.html`).
 
-## 1. Port-Returning Node Helper (`makeToken`)
+## 1. Automatic System Dark Mode, Theme Tokens & Manual Toggle
+
+Drive both HTML chrome and inline SVG styling from CSS custom properties so the walkthrough automatically matches the OS/browser theme (`prefers-color-scheme: dark`), supports a one-click light/dark toggle in the top bar, and accepts `?theme=light|dark` for deterministic QA captures—all without rebuilding SVG DOM when the theme changes:
+
+```css
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --stage-bg: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #475569;
+  --border: #E2E8F0;
+  --accent-blue: #0284C7;
+  --accent-amber: #D97706;
+  --accent-green: #16A34A;
+  --accent-red: #DC2626;
+  --tone-slate-fill: #F1F5F9;  --tone-slate-stroke: #94A3B8;  --tone-slate-ink: #1E293B;
+  --tone-blue-fill: #E0F2FE;   --tone-blue-stroke: #0284C7;   --tone-blue-ink: #0C4A6E;
+  --tone-amber-fill: #FEF3C7;  --tone-amber-stroke: #D97706;  --tone-amber-ink: #78350F;
+  --tone-green-fill: #DCFCE7;  --tone-green-stroke: #16A34A;  --tone-green-ink: #14532D;
+  --tone-red-fill: #FEE2E2;    --tone-red-stroke: #DC2626;    --tone-red-ink: #7F1D1D;
+  --halo-opacity: 0.18;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1120;
+    --surface: #111827;
+    --stage-bg: #0F172A;
+    --ink: #F1F5F9;
+    --muted: #94A3B8;
+    --border: #273449;
+    --accent-blue: #38BDF8;
+    --accent-amber: #FBBF24;
+    --accent-green: #4ADE80;
+    --accent-red: #F87171;
+    --tone-slate-fill: #1E293B;  --tone-slate-stroke: #64748B;  --tone-slate-ink: #E2E8F0;
+    --tone-blue-fill: #0C2D48;   --tone-blue-stroke: #38BDF8;   --tone-blue-ink: #E0F2FE;
+    --tone-amber-fill: #3B270C;  --tone-amber-stroke: #FBBF24;  --tone-amber-ink: #FEF3C7;
+    --tone-green-fill: #0F2E1D;  --tone-green-stroke: #4ADE80;  --tone-green-ink: #DCFCE7;
+    --tone-red-fill: #3B1518;    --tone-red-stroke: #F87171;    --tone-red-ink: #FEE2E2;
+    --halo-opacity: 0.24;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  /* Mirror the exact same dark custom properties and color-scheme: dark */
+}
+```
+
+- **Precedence & no-flash init:** Run a tiny inline `<script>` in `<head>` (or before first paint) with this precedence: (1) `?theme=dark|light` query param (never written to `localStorage` so shared links and QA runs do not clobber user preference), (2) saved `localStorage` user override (wrapped in `try/catch` for restricted `file://` contexts), (3) unset `data-theme` so `@media (prefers-color-scheme: dark)` follows the OS automatically.
+- **Live OS sync + manual toggle:** Listen to `window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeToggle)` so the top-bar toggle button's icon and `aria-label` stay synchronized when the OS theme changes live. Clicking the toggle switches `document.documentElement.dataset.theme` between `'light'` and `'dark'` and persists the user's explicit choice.
+- **SVG markers & text:** Reference `var(--accent-...)`, `var(--ink)`, `var(--muted)`, and `var(--tone-...)` in `<marker>` arrowheads, wires, cards, and SVG `<text>` elements—never hardcode light-only hex values like `#ffffff` or `#0f172a`. Use `style="fill-opacity:var(--halo-opacity)"` for CSS-variable opacities inside SVG.
+
+## 2. Port-Returning Node Helper (`makeToken`)
 
 Always compute exact edge port coordinates from the same `(x, y, w, h)` box that renders the tile so wires never drift or float:
 
 ```js
+const TONES = {
+  slate: { fill: 'var(--tone-slate-fill)', stroke: 'var(--tone-slate-stroke)', ink: 'var(--tone-slate-ink)' },
+  blue:  { fill: 'var(--tone-blue-fill)',  stroke: 'var(--tone-blue-stroke)',  ink: 'var(--tone-blue-ink)'  },
+  amber: { fill: 'var(--tone-amber-fill)', stroke: 'var(--tone-amber-stroke)', ink: 'var(--tone-amber-ink)' },
+  green: { fill: 'var(--tone-green-fill)', stroke: 'var(--tone-green-stroke)', ink: 'var(--tone-green-ink)' },
+  red:   { fill: 'var(--tone-red-fill)',   stroke: 'var(--tone-red-stroke)',   ink: 'var(--tone-red-ink)'   },
+};
+
 const GLOW_COLORS = {
-  glowBlue: '#0284C7',
-  glowGreen: '#16A34A',
-  glowRed: '#DC2626',
+  glowBlue: 'var(--accent-blue)',
+  glowGreen: 'var(--accent-green)',
+  glowRed: 'var(--accent-red)',
 };
 
 function makeToken(x, y, w, h, label, toneKey = 'slate', opts = {}) {
@@ -22,10 +84,10 @@ function makeToken(x, y, w, h, label, toneKey = 'slate', opts = {}) {
   let svg = `<g${cls}>`;
   // Zero-cost vector halo (replaces expensive SVG <feGaussianBlur>)
   if (opts.glow && GLOW_COLORS[opts.glow]) {
-    svg += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${(w + 8).toFixed(1)}" height="${(h + 8).toFixed(1)}" rx="${r + 3.5}" fill="${GLOW_COLORS[opts.glow]}" fill-opacity="0.18"/>`;
+    svg += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${(w + 8).toFixed(1)}" height="${(h + 8).toFixed(1)}" rx="${r + 3.5}" fill="${GLOW_COLORS[opts.glow]}" style="fill-opacity:var(--halo-opacity)"/>`;
   }
   svg += `<rect${rectId} x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="${t.fill}" stroke="${t.stroke}" stroke-width="${opts.strokeWidth ?? 1.5}"/>`;
-  // ... centered label & optional sub-label ...
+  // ... centered label (fill="${t.ink}") & optional sub-label ...
   svg += `</g>`;
 
   return {
@@ -37,7 +99,7 @@ function makeToken(x, y, w, h, label, toneKey = 'slate', opts = {}) {
 }
 ```
 
-## 2. Port-to-Port Cubic Bézier Wires & Cached Pulse Refs
+## 3. Port-to-Port Cubic Bézier Wires & Cached Pulse Refs
 
 Populate `livePackets` and `liveDashes` once inside `buildScene()`, then mutate ONLY `transform` and `stroke-dashoffset` inside `animateFrame()`:
 
@@ -46,11 +108,11 @@ let livePackets = [];
 let liveDashes = [];
 
 function bezierWire(p0, p1, c1, c2, opts = {}) {
-  const color = opts.color ?? '#0284C7';
+  const color = opts.color ?? 'var(--accent-blue)';
   const w = opts.width ?? 2.6;
   const d = `M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
   // 1. Soft translucent under-stroke (only for solid lines)
-  // 2. Crisp main stroke with 8x8 marker-end arrowhead
+  // 2. Crisp main stroke with 8x8 marker-end arrowhead (marker path uses matching var(--accent-...))
   // 3. Solid port anchor dot at p0 (and p1 if arrow === false)
   // 4. Persistent <g id="pkt-N"> pulse elements ONLY when approxLen >= 28px
   const approxLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
@@ -65,7 +127,7 @@ function bezierWire(p0, p1, c1, c2, opts = {}) {
 - `vWire(p0, p1, opts)`: vertical S-curve (`dy = (p1[1] - p0[1]) * 0.45`).
 - `archWire(p0, p1, archY, opts)`: clean arch above (`archY > 0`) or below (`archY < 0`) a token row.
 
-## 3. Zero-Rebuild Animation Loop
+## 4. Zero-Rebuild Animation Loop
 
 ```js
 function buildScene() {
@@ -96,9 +158,9 @@ function animateFrame() {
 ```
 
 - Only call `buildScene()` on user interactions (scene switch, toggle button, diagram click, scrubber `input`) or during a short (<300ms) layout-morph transition—snap cleanly to the target once `Math.abs(target - current) <= 0.004`.
-- Parse `window.location.search` at startup so any state (`?scene=2&mode=buried&pass=3`) loads deterministically for direct links and headless-Chrome QA.
+- Parse `window.location.search` at startup so any state and theme (`?scene=2&theme=dark&mode=buried&pass=3`) loads deterministically for direct links and headless-Chrome QA.
 
-## 4. Pixel-Budget Layout Discipline
+## 5. Pixel-Budget Layout Discipline
 
 - Standard stage `viewBox="0 0 1160 560"`.
 - Keep `>= 32–40px` horizontal/vertical clearance for connected arrows so arrowheads (`markerWidth="8" markerHeight="8"`) and gliding pulses never collide.
