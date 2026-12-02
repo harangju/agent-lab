@@ -3,22 +3,24 @@
 
 Handles the mechanical half of /save + git hygiene:
   1. Appends an immutable entry to `log/YYYY-MM-DD-HHmm-<slug>.md` (never edits existing text).
-  2. Updates `CONTEXT.md` (or existing `context.md`) with:
+  2. Optionally appends structured PI feedback records to `log/feedback.jsonl`.
+  3. Updates `CONTEXT.md` (or existing `context.md`) with:
      - Optional updated `**Stage:**` header line
      - Optional newly confirmed dead ends under `## Confirmed Dead Ends`
-     - Appended link under `## Session Logs`
-  3. Optionally runs a verification command (e.g. `pytest -q`) and, if `--commit`
+     - Appended key-first link under `## Session Logs`
+  4. Optionally runs a verification command (e.g. `pytest -q`) and, if `--commit`
      is passed and tests pass, commits staged workspace changes cleanly.
 
 Usage:
     python3 checkpoint.py --topic gate2-mechanism --summary "Toy invariants pass" \
-        --stage "Stage 2 (Pilot-First Engine)" --dead-end "Model X hits 100% ceiling on trivial seed"
+        --stage "Stage 2 (Pilot-First Engine)" --dead-end "Model X: hits 100% ceiling on trivial seed"
     python3 checkpoint.py --topic stage3-sweep --body-file /tmp/notes.md --test-cmd "pytest -q"
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -69,6 +71,49 @@ def append_log_entry(
     return target
 
 
+def append_feedback(
+    root: Path,
+    entries: list[dict[str, str]],
+    *,
+    log_rel_path: str | None = None,
+    today: str | None = None,
+) -> Path | None:
+    """Append compact JSONL PI feedback records to `log/feedback.jsonl`."""
+    cleaned = [e for e in entries if e]
+    if not cleaned:
+        return None
+    log_dir = root / "log"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    fb_path = log_dir / "feedback.jsonl"
+    date_str = today or datetime.now().strftime("%Y-%m-%d")
+    with fb_path.open("a", encoding="utf-8") as f:
+        for item in cleaned:
+            rec = {
+                "date": item.get("date", date_str),
+                "log": item.get("log", log_rel_path or ""),
+                "kind": item.get("kind", "correction"),
+                "topic": item.get("topic", ""),
+                "signal": item.get("signal", ""),
+                "route": item.get("route", "CONTEXT.md"),
+            }
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return fb_path
+
+
+def _format_log_bullet(
+    log_rel_path: str,
+    *,
+    topic: str | None = None,
+    one_liner: str | None = None,
+    date_label: str | None = None,
+) -> str:
+    if not topic:
+        return f"- `{log_rel_path}`"
+    label = date_label or datetime.now().strftime("%Y-%m-%d %H:%M")
+    suffix = f" — {one_liner.strip()}" if one_liner and one_liner.strip() else ""
+    return f"- **{topic.strip()}** ([{label}]({log_rel_path})){suffix}"
+
+
 def update_context(
     context_path: Path,
     log_rel_path: str,
@@ -76,8 +121,14 @@ def update_context(
     stage: str | None = None,
     dead_ends: list[str] | None = None,
     today: str | None = None,
+    topic: str | None = None,
+    one_liner: str | None = None,
+    date_label: str | None = None,
 ) -> None:
     date_str = today or datetime.now().strftime("%Y-%m-%d")
+    log_bullet = _format_log_bullet(
+        log_rel_path, topic=topic, one_liner=one_liner, date_label=date_label or date_str
+    )
     if not context_path.exists():
         lines = [
             "# Project Context",
@@ -90,7 +141,7 @@ def update_context(
             "- None yet.",
             "",
             "## Session Logs",
-            f"- `{log_rel_path}`",
+            log_bullet,
             "",
         ]
         text = "\n".join(lines)
@@ -109,7 +160,6 @@ def update_context(
             )
 
         # Append log link under Session Logs / Session logs (avoid duplicates)
-        log_bullet = f"- `{log_rel_path}`"
         if log_rel_path not in text:
             m_sec = re.search(r"^(##\s+Session\s+[Ll]ogs\s*)$", text, re.MULTILINE)
             if m_sec:
@@ -154,6 +204,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--log-file", type=Path, default=None, help="Existing log file to append to instead of creating a new one.")
     parser.add_argument("--stage", default=None, help="Updated Stage line for CONTEXT.md.")
     parser.add_argument("--dead-end", action="append", default=[], help="Confirmed dead end to append to CONTEXT.md (repeatable).")
+    parser.add_argument("--one-liner", default=None, help="One-line session outcome for key-first Session Logs entry in CONTEXT.md.")
+    parser.add_argument("--feedback-json", action="append", default=[], help="JSON object string for a PI feedback item to append to log/feedback.jsonl (repeatable).")
     parser.add_argument("--test-cmd", default=None, help="Optional shell command to verify before committing.")
     parser.add_argument("--commit", default=None, help="Optional git commit message (only runs if tests pass and paths are dirty).")
     args = parser.parse_args(argv)
@@ -164,12 +216,28 @@ def main(argv: list[str] | None = None) -> int:
         print("Error: provide --summary or --body-file.", file=sys.stderr)
         return 2
 
-    log_path = append_log_entry(root, args.topic, body, log_file=args.log_file)
+    now = datetime.now()
+    log_path = append_log_entry(root, args.topic, body, now=now, log_file=args.log_file)
     rel_log = log_path.relative_to(root).as_posix()
+
+    fb_entries = [json.loads(raw) for raw in args.feedback_json]
+    fb_path = append_feedback(root, fb_entries, log_rel_path=rel_log, today=now.strftime("%Y-%m-%d"))
+
     ctx_path = resolve_context_path(root)
-    update_context(ctx_path, rel_log, stage=args.stage, dead_ends=args.dead_end)
+    update_context(
+        ctx_path,
+        rel_log,
+        stage=args.stage,
+        dead_ends=args.dead_end,
+        today=now.strftime("%Y-%m-%d"),
+        topic=args.topic if args.one_liner else None,
+        one_liner=args.one_liner,
+        date_label=now.strftime("%Y-%m-%d %H:%M"),
+    )
 
     print(f"Log updated: {rel_log}")
+    if fb_path is not None:
+        print(f"Feedback updated: {fb_path.relative_to(root).as_posix()}")
     print(f"Context updated: {ctx_path.relative_to(root).as_posix()}")
 
     if args.test_cmd:
@@ -184,7 +252,10 @@ def main(argv: list[str] | None = None) -> int:
             print("Working tree clean; nothing to commit.")
             return 0
         # Stage only the checkpoint files unless already staged; never blind `git add -A` on untracked junk
-        subprocess.run(["git", "add", rel_log, ctx_path.relative_to(root).as_posix()], cwd=root, check=True)
+        stage_files = [rel_log, ctx_path.relative_to(root).as_posix()]
+        if fb_path is not None:
+            stage_files.append(fb_path.relative_to(root).as_posix())
+        subprocess.run(["git", "add", *stage_files], cwd=root, check=True)
         subprocess.run(["git", "commit", "-m", args.commit], cwd=root, check=True)
         print(f"Committed checkpoint: {args.commit}")
 

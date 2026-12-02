@@ -1,48 +1,90 @@
 ---
 name: save
-description: Checkpoint the session — write a log entry and update CONTEXT.md
+description: Checkpoint the session — write a skim-native log entry, log PI feedback to feedback.jsonl, and compact CONTEXT.md
 disable-model-invocation: true
 argument-hint: "[topic]"
 ---
 
-Paths like `references/...` and `scripts/...` are relative to this skill's folder, the one holding this SKILL.md. Resolve them to absolute paths in tool calls and when briefing subagents.
+Paths like `references/...` and `scripts/...` are relative to this skill's folder, the one holding this `SKILL.md`. Resolve them to absolute paths in tool calls and when briefing subagents.
 
-Save a checkpoint of the current session. This does three things:
+Save a checkpoint of the current session. Write for **both humans and LLMs**: short cohesive narrative at the top, anchored key-first records below, and zero walls of text.
 
-## 1. Append a log entry
+## Skim-Native Formatting Rules
 
-Create a new file in `log/` (create the directory if needed) with the filename `YYYY-MM-DD-HHmm-topic.md` (24h time, short topic slug). If the user gave a topic, use it for the slug.
+- **Cohesive `TL;DR`:** Open with 2–3 plain-English sentences summarizing what changed and why it matters. Keep narrative prose unbroken—never split a short story into sentence-per-bullet fragments.
+- **Key-first atomic bullets:** Place the unique entity, decision, experiment, or topic immediately after `- ` (`- **<Key>:** <1-line value>`). Never start bullets with repeated boilerplate prefixes (`Confirmed:`, `Fixed:`, `Note:`, `Ran:`, `Do not use...`). Keep each bullet to 1–2 lines, one fact per line, with no inline multi-fact piles (`... while ...`) and no mid-record sentence resets (`.\nIt ...`).
+- **Key-first compact tables:** For multi-number comparisons, use a Markdown table with the entity/experiment key in Column 0 (≤4 columns) and link to locked `results/*.json` instead of pasting raw metrics inline.
+- **Skip what git and JSON already store:** Record decisions, rationale, dead ends, PI rulings, and open blockers—not full file diffs or repeated decimals. Put forensic details (SLURM IDs, exact checklists, long file lists) inside a collapsed `<details>` block at the bottom, or omit them.
+- **Omit empty sections.**
 
-Header format: `# YYYY-MM-DD HH:MM — Topic`
+## 1. Append a session log
 
-Include everything tried, found, argued, and decided in this session — including dead ends and dismissed ideas. Capture PI feedback:
-- **Tie-breaks** — PI sided with one persona over another, and why
-- **Corrections** — "the right framing is X, not Y"
-- **Quality signals** — "this was exactly right"
-- **Persona calibration** — "Skeptic was right but too harsh"
+Create `log/YYYY-MM-DD-HHmm-<topic>.md` (24h time, short slug; create `log/` if needed). If the user gave a topic, use it for the slug.
 
-Log files are APPEND-ONLY. If the file already exists (continuing a topic), add a new section at the end. Never edit existing content.
+Log files are **append-only**. If continuing an existing file, add `## Update (YYYY-MM-DD HH:MM)` at the end and never edit earlier text.
 
-## 2. Rewrite `CONTEXT.md`
+```markdown
+# YYYY-MM-DD HH:MM — Topic
 
-Compact `CONTEXT.md` (or existing `context.md` if the project already uses lowercase) so a fresh agent can pick up where we left off. Include:
-- Current research question and framing
-- Open questions and unresolved tensions
-- Decided directions (and why)
-- Key findings and their status (confirmed, tentative, rejected)
-- What was tried and didn't work (so we don't repeat it)
+## TL;DR
+<2–3 cohesive sentences: what happened, what changed, what matters now.>
 
-Drop: resolved debates, superseded framings, dead-end details (those live in `log/`).
+## Decisions
+- **<Topic>:** <choice> — <1-line why>.
 
-Add the new log file to a "Session logs" list at the bottom (create the list if it isn't there).
+## Findings
+| Item | Headline | Source |
+| --- | --- | --- |
+| <Experiment / check> | <1-line key result> | `<locked file>` |
 
-## 3. Propose standing rules (don't write them)
+## Dead Ends
+- **<Approach>:** <why it failed or was dropped>.
 
-Skim earlier files in `log/` and (if present) `notes/review_comments.jsonl`. If this session's PI feedback or logged manuscript edits repeat a pattern that already appears in earlier logs or review comments (roughly 3 or more times in total), propose it to the PI in your reply and route it to the file that governs that behavior:
+## PI Feedback
+- **<Signal>:** <tie-break, correction, quality signal, or persona calibration>.
+
+## Open / Next
+- **<Item>:** <blocker or next concrete action>.
+
+<details>
+<summary>Details (optional: job IDs, exact artifacts, raw checks)</summary>
+...
+</details>
+```
+
+## 2. Append PI feedback to `log/feedback.jsonl`
+
+If the session included any PI tie-breaks, corrections, quality signals, or persona calibration, append one compact JSON object per item to `log/feedback.jsonl` (append-only; create if needed):
+
+```json
+{"date": "YYYY-MM-DD", "log": "log/YYYY-MM-DD-HHmm-topic.md", "kind": "tie_break | correction | quality_signal | persona_calibration", "topic": "short key", "signal": "concise rule or preference", "route": "AGENTS.md | STYLE.md | polish | figures | lab/norms | lab/personas | CONTEXT.md"}
+```
+
+Skip this step if the session had no PI feedback.
+
+## 3. Rewrite `CONTEXT.md`
+
+Compact `CONTEXT.md` (or existing `context.md` if lowercase) to stay scannable (~40–60 lines max) so a fresh agent can pick up immediately. Follow the same key-first formatting rules:
+
+- **Header:** `**Stage:**`, `**Target venue:**` (if applicable), `**Last updated:** YYYY-MM-DD`.
+- **`## Research Question`:** 1–2 sentences on current framing.
+- **`## Decided Directions`:** `- **<Topic>:** <choice> — <1-line why>.`
+- **`## Key Findings`:** Key-first bullets or compact table with status (`confirmed`, `tentative`, `rejected`) and locked source path.
+- **`## Dead Ends`:** `- **<Approach>:** <why not to repeat it>.`
+- **`## Open Questions`:** `- **<Topic>:** <unresolved tension or blocker>.`
+- **`## Session Logs`:** Put the topic first so left-margin scanning isn't blocked by repeated paths/dates:
+  `- **<Topic>** ([YYYY-MM-DD HH:MM](log/YYYY-MM-DD-HHmm-topic.md)) — <1-line outcome>.`
+
+Drop resolved debates, superseded framings, and dead-end details (those live in `log/`).
+
+## 4. Propose standing rules (don't write them)
+
+Read `log/feedback.jsonl` and (if present) `notes/review_comments.jsonl` (fall back to skimming older `log/*.md` only if `log/feedback.jsonl` does not exist yet). If a PI preference or edit pattern recurs roughly 3 or more times in total, propose it to the PI in your reply and route it to the file that governs that behavior:
+
 - **Agent workflow, coding, or communication style** — the project's `AGENTS.md` / `CLAUDE.md` (or user-level agent rules if cross-project)
 - **Prose, voice, or formatting rules** — the project's `STYLE.md` (or `../draft/references/STYLE.md` if cross-project)
 - **Editorial, title, heading, table, or figure craft rules** — `../polish/references/` or `../figures/references/` if cross-project
 - **`/lab` deliberation norms** (only for `/lab` behavior) — `../lab/references/norms.md`
 - **`/lab` persona calibration** — `../lab/references/personas.md`
 
-Edit those files only after the PI approves. A project-specific research lesson or decision belongs in `CONTEXT.md` instead. If nothing recurs, skip this step.
+Edit those files only after the PI approves. Project-specific research decisions belong in `CONTEXT.md` instead. If nothing recurs, skip this step.

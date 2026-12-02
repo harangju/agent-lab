@@ -130,12 +130,13 @@ Invoke with `/research r&r` or `/research revise` when referee reports return. L
 
 ## Automated Checkpointing & Git Hygiene
 
-At the end of every stage (and before every PI gate), run `<skill-dir>/scripts/checkpoint.py` to:
-- Append an immutable entry to `log/YYYY-MM-DD-HHmm-stage-N-<slug>.md` (recording what was tried, verified, rejected, and any PI tie-breaks).
+At the end of every stage (and before every PI gate), run `<skill-dir>/scripts/checkpoint.py` (following the skim-native format in `../save/SKILL.md`) to:
+- Append an immutable entry to `log/YYYY-MM-DD-HHmm-stage-N-<slug>.md` (2–3 sentence `TL;DR` plus key-first decisions, findings, dead ends, and PI feedback; put forensic details in `<details>`).
+- Append any PI tie-breaks, corrections, or calibrations to `log/feedback.jsonl`.
 - Update `CONTEXT.md` (current stage, active framing, locked artifacts, open questions, and `Confirmed Dead Ends`).
 - Run `pytest` (if tests exist). Commit changes automatically **only** if the project's `AGENTS.md` opts into auto-commits on green; otherwise report git status and wait for PI approval to commit/push.
 
-At every checkpoint, check whether a PI correction has recurred 3+ times across `log/`. If so, propose a standing rule routed to `AGENTS.md`, `STYLE.md`, or `lab/references/norms.md` (following `../save/SKILL.md` Step 3)—never edit standing rules silently.
+At every checkpoint, check `log/feedback.jsonl` and `notes/review_comments.jsonl` (falling back to older `log/*.md` if `feedback.jsonl` does not exist yet). If a PI correction has recurred 3+ times, propose a standing rule routed to `AGENTS.md`, `STYLE.md`, or `lab/references/norms.md` (following `../save/SKILL.md` Step 4)—never edit standing rules silently.
 
 ## Never
 

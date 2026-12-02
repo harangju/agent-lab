@@ -8,7 +8,7 @@ When Gate 1 is approved on a new research question, create the minimal directory
 <project>/
 ├── AGENTS.md                   # Project operational invariants
 ├── CONTEXT.md                  # Living state (stage, charter, locked outputs, dead ends)
-├── log/                        # Append-only checkpoint logs (YYYY-MM-DD-HHmm-topic.md)
+├── log/                        # Append-only skim-native logs (YYYY-MM-DD-HHmm-topic.md + feedback.jsonl)
 ├── lit/                        # Nearest-neighbor notes (keep large exemplar PDFs outside git via ~/.config/agent-lab/exemplars.json)
 ├── notes/
 │   ├── STYLE.md                # Project-specific terminology & voice overrides
@@ -50,7 +50,7 @@ When Gate 1 is approved on a new research question, create the minimal directory
 - None yet.
 
 ## Session Logs
-- `log/YYYY-MM-DD-HHmm-gate1-charter.md`
+- **Gate 1 charter** ([YYYY-MM-DD HH:MM](log/YYYY-MM-DD-HHmm-gate1-charter.md)) — locked framing and nearest neighbor.
 ```
 
 ---
@@ -63,9 +63,9 @@ When Gate 1 is approved on a new research question, create the minimal directory
 Project-level operational rules for all agents working in this repository.
 
 ## Communication
-- Lead every update and gate memo with a 1–3 sentence BLUF.
-- Show visuals, tables, or raw excerpts before long prose explanations.
-- Never dump walls of text; surface only decisions, anomalies, and verified facts.
+- **Lead with a cohesive TL;DR:** Open updates, logs, and gate memos with 2–3 plain-English sentences (unbroken prose, not sentence-per-bullet fragments).
+- **Key-first records:** Start every bullet with the unique entity, decision, or topic (`- **<Key>:** <1-line value>`), never repeated boilerplate prefixes (`Confirmed:`, `Fixed:`, `Note:`); put the key in Column 0 of tables.
+- **One fact per line:** Keep bullets to 1–2 lines; use compact tables or visuals before prose, and never dump walls of text.
 
 ## Experimental Discipline
 - **Strongest-rival 1-seed pilot before scaling:** Never launch a multi-seed or paid sweep (or scale after an architecture/framing pivot) before checking recent literature, piloting 1 seed per arm against the **strongest published rival** (never only a weak/strawman control), inspecting raw logs directly, and receiving PI Gate 3 sign-off; proactively suggest `/lab critique` after pivots and major re-runs.

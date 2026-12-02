@@ -272,6 +272,44 @@ class TestCheckpoint(unittest.TestCase):
             self.assertEqual(ctx_text2.count(rel), 1)
             self.assertIn("- Prompt v1 leaks JSON", ctx_text2)
 
+    def test_feedback_jsonl_and_key_first_session_log(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            fb_path = checkpoint.append_feedback(
+                root,
+                [
+                    {
+                        "kind": "correction",
+                        "topic": "brevity",
+                        "signal": "Keep tables to <=4 rows",
+                        "route": "AGENTS.md",
+                    }
+                ],
+                log_rel_path="log/2026-11-21-1430-gate1.md",
+                today="2026-11-21",
+            )
+            self.assertIsNotNone(fb_path)
+            lines = fb_path.read_text(encoding="utf-8").strip().splitlines()
+            self.assertEqual(len(lines), 1)
+            rec = json.loads(lines[0])
+            self.assertEqual(rec["date"], "2026-11-21")
+            self.assertEqual(rec["topic"], "brevity")
+            self.assertEqual(rec["route"], "AGENTS.md")
+
+            ctx = checkpoint.resolve_context_path(root)
+            checkpoint.update_context(
+                ctx,
+                "log/2026-11-21-1430-gate1.md",
+                topic="Gate 1 Charter",
+                one_liner="Locked research question and nearest neighbor.",
+                date_label="2026-11-21 14:30",
+            )
+            ctx_text = ctx.read_text(encoding="utf-8")
+            self.assertIn(
+                "- **Gate 1 Charter** ([2026-11-21 14:30](log/2026-11-21-1430-gate1.md)) — Locked research question and nearest neighbor.",
+                ctx_text,
+            )
+
 
 class TestLatexLinting(unittest.TestCase):
     def test_modular_latex_clean_and_catches_errors(self) -> None:

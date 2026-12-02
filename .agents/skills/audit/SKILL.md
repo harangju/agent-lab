@@ -40,7 +40,7 @@ Separate every confirmed finding into two strict buckets before editing anything
 ## 3. Replicate, Verify & Log
 
 1. Re-run every offline pipeline (`pytest`, `py_compile`, `bash -n`, figure/table regeneration, paper-vs-JSON replication check, and LaTeX compilation) and verify exact value-for-value or byte-for-byte match against locked artifacts.
-2. Write the full structured audit report to `log/YYYY-MM-DD-HHmm-code-and-implementation-audit.md` (with before/after LOC, deleted files, safe fixes, replication table, and Bucket B items needing PI decision).
+2. Write the audit report to `log/YYYY-MM-DD-HHmm-code-and-implementation-audit.md` in skim-native format (see `../save/SKILL.md`): a 2–3 sentence `## TL;DR`, compact key-first footprint and replication tables, **Bucket B** items needing PI decision up front with key-first bullets, and mechanical **Bucket A** diffs/file lists collapsed inside `<details>`.
 3. Reply with a concise BLUF linking the report and clearly highlighting any Bucket B findings or optional repo-slimming decisions. Do not commit unless explicitly asked.
 
 ## Never
