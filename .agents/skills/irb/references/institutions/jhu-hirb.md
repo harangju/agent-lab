@@ -48,9 +48,10 @@ Every item below has triggered real HIRB revision requests on past exempt Prolif
      > *"The investigators will follow the Johns Hopkins University approved Procedures for Paying Research Participants."*
    - In `14.12.0`, state the exact base dollar amount, implied hourly rate (at least Prolific's fair floor, typically ≥$12/hr), any bonus/wait-time/disconnect rules, payout window (e.g., within 24–48 hours), and explicitly state: *"No Social Security number or tax-identifying information is collected from participants, and Johns Hopkins University does not issue payment to participants directly."*
 
-2. **AI Screening Trap (`Screening 1.1`).**
+2. **AI Screening Trap (`Screening 1.0` & `1.1`).**
    - Setting `Screening 1.1` ("Will a device/algorithm/app be developed and/or validated through this study?") to `Yes` prompts reviewers to demand the specific AI tool, how it works, and how participant data validate it — plus matching consent language.
    - For behavioral / human-oversight studies where participants inspect AI-generated or simulated outputs and no AI model is trained or validated on participant data, set **`1.1 = No`**. If the study uses pre-programmed simulated agents with static pre-generated items, `1.0` can also be `No` with a one-line explanation.
+   - Even when both `1.0` and `1.1` are `No`, mentioning an `.ai` hosting domain (such as `pairit.pairium.ai`) triggers `Screening 1.0` Admin Review follow-ups asking whether AI/ML agents participate. When no LLM/AI agents are used, proactively state in `9.3` that all participants are human and the platform is used solely to host the interface, match participants, randomize conditions, and collect data.
 
 3. **Strict split between `15.1.0` (Harms) and `15.1.1` (Mitigations).**
    - `15.1.0` **must explicitly enumerate concrete harms** of a breach of confidentiality or loss of privacy: (1) identification of respondents (e.g., if personal details were typed in open text/chat), (2) reputational harm or embarrassment, (3) emotional distress from unauthorized disclosure, and (4) misuse of information by third parties.
@@ -105,3 +106,7 @@ Every item below has triggered real HIRB revision requests on past exempt Prolif
 
 15. **Task frustration / feelings of inadequacy (`9.5` / `15.1.0` / `15.1.1`).**
     - For cognitively demanding, unfamiliar, or timed tasks, explicitly list mild frustration or feelings of inadequacy as a minimal psychological discomfort in `15.1.0` and consent (`8.2`), and document matching mitigations in `9.5`/`15.1.1`: scaffolded onboarding/unscored practice trials, upfront note that no specialized prior experience is expected, non-evaluative framing (and accuracy-independent base pay where applicable), explicit debriefing reassurance that missed items reflect study design rather than ability, and voluntary withdrawal at any time.
+
+16. **Multiplayer withdrawal/disconnect pay & matchmaking timeout parity (`9.3` / `9.5` / `14.9` / `14.12` / `8.2` / `14.14`).**
+    - **Disconnect / early withdrawal:** Explicitly cover *both* parties in `9.3`, `14.12`, and consent (`8.2`): (1) the withdrawing/disconnecting participant (no full completion pay, with optional pro-rated partial pay via Prolific messaging for technical drops or early exits), and (2) remaining teammates (whether their base pay or performance bonuses are affected, and exact calculation—e.g., full base pay preserved plus equal share of completed-round bonuses earned prior to disconnection, with no penalty for the dropout's unsubmitted work).
+    - **Matchmaking timeout & queue re-entry:** Explicitly state in `9.5`, `14.9`, `14.12`, and all participant-facing attachments whether participants who time out of matchmaking may re-enter the queue or cannot re-enter (`allowRetake: false` + terminal timeout screen), and match the exact return mechanism (e.g., routed to the timeout screen to click Continue back to Prolific for wait-time pay) across every document.

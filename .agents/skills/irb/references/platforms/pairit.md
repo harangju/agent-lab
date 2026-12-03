@@ -31,9 +31,13 @@ Use these exact facts in privacy/confidentiality sections (do not over-claim):
 - `requireAuth` defaults to **`true`** in Pairit. Participants entering via Prolific URL params bypass Google OAuth, **but** anyone opening the bare study URL without `?PROLIFIC_PID=...` will be prompted to sign in with Google, storing their Google `name`, `email`, `ipAddress`, and `userAgent` in MongoDB via Better Auth.
 - For protocols stating no names/emails are collected, set **`requireAuth: false`** in `experiment.yaml` (or note explicitly that recruitment is strictly via Prolific links).
 
-### Live AI agents (`agents:`)
-- If `experiment.yaml` does **not** define `agents:`, no participant data is sent to any LLM provider.
+### Live AI agents (`agents:`) & `.ai` domain clarity
+- If `experiment.yaml` does **not** define `agents:`, no participant data is sent to any LLM provider. Because Pairit's domain ends in `.ai` (`pairit.pairium.ai`), IRB reviewers routinely ask whether AI/ML agents participate; state explicitly in the protocol (`9.3`) that Pairit is used solely to host the study, match human participants, randomize conditions, and collect data, with no AI/ML models participating in the task.
 - If `experiment.yaml` **does** define `agents:`, prompts and chat/workspace context are sent server-side to OpenAI or Anthropic using the **researcher's own API key** uploaded with the config (Pairit never falls back to a shared platform key). Disclose the LLM provider and API data-retention/no-training terms in the IRB and consent.
+
+### Survey optionality & matchmaking timeout parity
+- **`likert7` / `text` skip wording:** Items with `required: false` allow skipping by leaving the item blank (Pairit's `likert7` does not auto-render a `"Prefer not to answer"` option). Phrase consent and IRB text as *"skip any question by leaving it blank"* unless an explicit `"Prefer not to answer"` choice is added via `multiple_choice`.
+- **`matchmaking` timeout & `end: true` screens:** When `timeoutTarget` points to an `end: true` page with `endRedirectUrl` and `allowRetake: false`, participants **cannot re-enter the matchmaking queue**; they are routed to the timeout screen and click **Continue** to return to Prolific. Use consistent wording across `experiment.yaml`, consent, recruitment, and IRB protocol sections (avoid saying "automatically redirected" in one place and "click Continue" in another).
 
 ### Custom HTML embeds (`type: html`)
 - Run inside a sandboxed iframe and only persist what the script passes to `pairit.setState()` or `pairit.logEvent()`. Keep embeds self-contained (no external trackers, third-party scripts, or remote fonts).
