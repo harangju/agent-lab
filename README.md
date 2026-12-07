@@ -32,7 +32,7 @@ done
 | `/research [question \| resume]` | Orchestrate the full 6-stage loop (framing, toy proof, 1-seed pilot, sweeps, drafting, verification, R&R) with PI decision gates. |
 | `/lab [task]` | Convene 5 parallel personas to explore a topic, critique a design, analyze results, review a draft, or triage referee feedback. |
 | `/draft [section] [ask]` | Write clean first drafts from notes or locked results using `STYLE.md`, section templates, venue exemplars, and genre playbooks (`ml`, `behavioral`, `general-science`, `management-econ`). |
-| `/polish [mode \| file]` | Revise existing LaTeX/Markdown manuscripts: resolve `% @comment` / `<!-- @comment -->` notes into `notes/review_comments.jsonl`, audit against venue exemplars and standard field terminology, propagate renames, and run a fresh PI-eye self-audit. |
+| `/polish [mode \| file]` | Revise existing LaTeX/Markdown manuscripts: resolve `% @comment` / `<!-- @comment -->` notes into `notes/comments.jsonl`, audit against venue exemplars and standard field terminology, propagate renames, and run a fresh PI-eye self-audit. |
 | `/figures [figure \| script]` | Design and regenerate publication figures (Matplotlib SVG/PDF, TikZ), inspect rendered PDF pages for print-scale legibility, and sync titles and captions. |
 | `/walkthrough [paper]` | Build a self-contained, 60–120fps 2D animated HTML paper explainer (`notes/walkthrough.html`) with headless-Chrome visual QA. |
 | `/refs [verify \| check]` | Verify every `.bib` entry and in-text citation against arXiv, Crossref, and OpenAlex, or run a fast arXiv relevance/scoop check against `CONTEXT.md`. |
@@ -61,7 +61,7 @@ Lead runs in your main session and coordinates five parallel subagents; only hig
 Skills hold stable craft rules under `.agents/skills/`; each project only stores its own living state:
 
 - **`CONTEXT.md` & `log/`** — Compacted project state, append-only skim-native session logs, and `log/feedback.jsonl` maintained by `/save`.
-- **`notes/STYLE.md` & `notes/review_comments.jsonl`** — Project terminology overrides and logged editorial edits mined by `/save` for recurring standing rules.
+- **`notes/STYLE.md` & `notes/comments.jsonl`** — Project terminology overrides and logged editorial edits mined by `/save` for recurring standing rules.
 - **`~/.config/agent-lab/`** — Local untracked files for private pointers (`exemplars.json`, `irb-profile.md`, `citations-profile.json`) so personal details stay out of this public repo.
 
 ## License

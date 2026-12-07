@@ -47,7 +47,7 @@ Read [references/visual-qa.md](references/visual-qa.md). Never ship a figure edi
 
 Read [references/captions.md](references/captions.md).
 - Update figure captions in the manuscript to match every panel title, legend label, literal syntax cue (e.g., `\n -> "while"`), and standardized term used in the prose.
-- If a terminology rename occurred in a figure, propagate it across prose, tables, and appendix (or run `/polish propagate`), and log substantive caption/figure edits to `notes/review_comments.jsonl`.
+- If a terminology rename occurred in a figure, propagate it across prose, tables, and appendix (or run `/polish propagate`), and log substantive caption/figure edits to `notes/comments.jsonl`.
 
 ## Never
 

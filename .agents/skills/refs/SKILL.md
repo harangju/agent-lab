@@ -34,7 +34,7 @@ The script:
 ### Step 4: Fix, recompile, and log
 1. Apply all verified fixes to `.bib` and `.tex` files.
 2. Recompile every manuscript PDF target (`tectonic` or `pdflatex`/`bibtex`) and confirm **zero undefined citations or cross-reference warnings**.
-3. Append a concise summary entry to `notes/review_comments.jsonl` (if the project uses it) and report exact counts: entries checked, factual/metadata errors fixed, mis-citations fixed, and URLs/checkpoints verified. Do not commit unless asked.
+3. Append a concise summary entry to `notes/comments.jsonl` (if the project uses it) and report exact counts: entries checked, factual/metadata errors fixed, mis-citations fixed, and URLs/checkpoints verified. Do not commit unless asked.
 
 ---
 

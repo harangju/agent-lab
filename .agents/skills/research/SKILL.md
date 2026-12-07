@@ -31,7 +31,7 @@ Before acting:
    - Project scaffolding (Stage 0 → Gate 1): `references/scaffold.md`
 3. **Writing, polish, figures, refs & audit (Stage 4–5):**
    - First drafts: `../draft/SKILL.md` + `../draft/references/STYLE.md` (project `notes/STYLE.md` wins on conflicts).
-   - Editing, `% @comment` / `review_comments.jsonl`, exemplar alignment & propagation: `../polish/SKILL.md`.
+   - Editing, `% @comment` / `comments.jsonl`, exemplar alignment & propagation: `../polish/SKILL.md`.
    - Publication figures & rendered-PDF visual QA: `../figures/SKILL.md`.
    - Primary-source bibliography & citation audit: `../refs/SKILL.md`.
    - Pre-submission code cleanup & paper-vs-JSON replication audit: `../audit/SKILL.md`.
@@ -110,7 +110,7 @@ Run only after Gate 3 approval.
 
 ### Stage 5 — Polish, Verify & Package
 
-1. **PI Review-Comment Loop (`/polish`):** Re-read the manuscript before every edit, resolve every `% @comment (...)` or `<!-- @comment -->` annotation and chat edit, log each item to `notes/review_comments.jsonl` before stripping comment tags, propagate renames across prose/figures/tables, and run a fresh PI-eye self-audit.
+1. **PI Review-Comment Loop (`/polish`):** Re-read the manuscript before every edit, resolve every `% @comment (...)` or `<!-- @comment -->` annotation and chat edit, log each item to `notes/comments.jsonl` before stripping comment tags, propagate renames across prose/figures/tables, and run a fresh PI-eye self-audit.
 2. **Visual QA (`/figures`):** If any figure or table moved, regenerate from scripts, recompile the PDF, and inspect rendered pages with `render_pdf_pages.py` + `read_file`.
 3. **Primary-Source Reference Audit (`/refs`):** Verify every `.bib` entry and in-text citation context against arXiv, Crossref, OpenAlex, and official proceedings; confirm zero undefined citations or cross-reference warnings on recompile.
 4. **Code, Cleanup & Replication Audit (`/audit`):** Run the 4-track parallel audit to prune dead scripts/SLURM bloat, verify byte-for-byte / value-for-value offline replication of every figure, table, and manuscript number, and surface any scientific findings for PI sign-off.
@@ -136,7 +136,7 @@ At the end of every stage (and before every PI gate), run `<skill-dir>/scripts/c
 - Update `CONTEXT.md` (current stage, active framing, locked artifacts, open questions, and `Confirmed Dead Ends`).
 - Run `pytest` (if tests exist). Commit changes automatically **only** if the project's `AGENTS.md` opts into auto-commits on green; otherwise report git status and wait for PI approval to commit/push.
 
-At every checkpoint, check `log/feedback.jsonl` and `notes/review_comments.jsonl` (falling back to older `log/*.md` if `feedback.jsonl` does not exist yet). If a PI correction has recurred 3+ times, propose a standing rule routed to `AGENTS.md`, `STYLE.md`, or `lab/references/norms.md` (following `../save/SKILL.md` Step 4)—never edit standing rules silently.
+At every checkpoint, check `log/feedback.jsonl` and `notes/comments.jsonl` (falling back to older `log/*.md` if `feedback.jsonl` does not exist yet). If a PI correction has recurred 3+ times, propose a standing rule routed to `AGENTS.md`, `STYLE.md`, or `lab/references/norms.md` (following `../save/SKILL.md` Step 4)—never edit standing rules silently.
 
 ## Never
 

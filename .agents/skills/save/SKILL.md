@@ -79,7 +79,7 @@ Drop resolved debates, superseded framings, and dead-end details (those live in 
 
 ## 4. Propose standing rules (don't write them)
 
-Read `log/feedback.jsonl` and (if present) `notes/review_comments.jsonl` (fall back to skimming older `log/*.md` only if `log/feedback.jsonl` does not exist yet). If a PI preference or edit pattern recurs roughly 3 or more times in total, propose it to the PI in your reply and route it to the file that governs that behavior:
+Read `log/feedback.jsonl` and (if present) `notes/comments.jsonl` (fall back to skimming older `log/*.md` only if `log/feedback.jsonl` does not exist yet). If a PI preference or edit pattern recurs roughly 3 or more times in total, propose it to the PI in your reply and route it to the file that governs that behavior:
 
 - **Agent workflow, coding, or communication style** — the project's `AGENTS.md` / `CLAUDE.md` (or user-level agent rules if cross-project)
 - **Prose, voice, or formatting rules** — the project's `STYLE.md` (or `../draft/references/STYLE.md` if cross-project)
