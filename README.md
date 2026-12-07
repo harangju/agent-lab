@@ -38,7 +38,7 @@ done
 | `/refs [verify \| check]` | Verify every `.bib` entry and in-text citation against arXiv, Crossref, and OpenAlex, or run a fast arXiv relevance/scoop check against `CONTEXT.md`. |
 | `/audit [scope]` | Run a 4-track parallel pre-submission audit: prune dead scripts and cluster launchers, hunt silent code/split bugs, and verify offline paper-vs-JSON replication. |
 | `/fan-out [batch]` | Split independent work across parallel workers, integrate and verify where pieces meet, and hand back one visual review page. |
-| `/save [topic]` | Append a skim-native session log to `log/`, log PI feedback to `log/feedback.jsonl`, compact `CONTEXT.md`, and mine recurring patterns for standing rules. |
+| `/save [topic]` | Append a skim-native session log to `log/`, log PI feedback to `log/feedback.jsonl`, compact `CONTEXT.md`, sync any linked project tracker, and mine recurring patterns for standing rules. |
 | `/irb [draft \| sync \| revise \| stamp \| closeout]` | Draft, sync, and audit Exempt online human-subjects IRB packets (`.docx` attachments + live experiment code). |
 | `/referee [pdf]` | Transcribe hand-marked PDF margins into `comments.md` and draft a terse referee report in your voice with fresh-context checkers. |
 | `/citations [scholar id]` | Delta-sync a local Google Scholar citation snapshot (`citations.jsonl`) fetching only changed papers. |

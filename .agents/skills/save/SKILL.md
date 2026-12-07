@@ -1,6 +1,6 @@
 ---
 name: save
-description: Checkpoint the session — write a skim-native log entry, log PI feedback to feedback.jsonl, and compact CONTEXT.md
+description: Checkpoint the session — write a skim-native log entry, log PI feedback to feedback.jsonl, compact CONTEXT.md, and sync any linked project tracker
 disable-model-invocation: true
 argument-hint: "[topic]"
 ---
@@ -88,3 +88,11 @@ Read `log/feedback.jsonl` and (if present) `notes/review_comments.jsonl` (fall b
 - **`/lab` persona calibration** — `../lab/references/personas.md`
 
 Edit those files only after the PI approves. Project-specific research decisions belong in `CONTEXT.md` instead. If nothing recurs, skip this step.
+
+## 5. Sync linked project tracker (if configured)
+
+If the repository's `AGENTS.md`, `CLAUDE.md`, or local agent config links a project tracker (for example, a Linear project, GitHub milestone/issues, or Jira project) and the tracker tool or MCP integration is available, reconcile it from the freshly compacted `CONTEXT.md` (and `TODO.md`, if present):
+
+- **Sync from compacted state, never raw chat:** Update the linked project summary, status, and open milestone or blocker issues to match `CONTEXT.md`—skip exploratory session chatter that was not promoted into `CONTEXT.md`.
+- **Keep tracker issues coarse:** Track PI decisions, external blockers, and submission milestones rather than duplicating repo-internal technical checklists that belong in `TODO.md` or `CONTEXT.md`.
+- **Respect configured conventions:** Follow the workflow states, priorities, and labeling rules configured in the project's or user's instructions; skip silently if no tracker link or integration is present.
