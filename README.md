@@ -17,7 +17,7 @@ Or clone and symlink to stay updated with `git pull` (use `cp -R` instead if you
 ```bash
 git clone https://github.com/harangju/agent-lab.git ~/agent-lab
 mkdir -p ~/.agents/skills ~/.claude/skills
-for s in lab draft polish figures walkthrough refs audit save fan-out referee research irb citations; do
+for s in lab econ draft polish figures walkthrough refs audit save fan-out referee research irb citations; do
   ln -s ~/agent-lab/.agents/skills/$s ~/.agents/skills/$s
   ln -s ~/agent-lab/.agents/skills/$s ~/.claude/skills/$s
 done
@@ -31,6 +31,7 @@ done
 | --- | --- |
 | `/research [question \| resume]` | Orchestrate the full 6-stage loop (framing, toy proof, 1-seed pilot, sweeps, drafting, verification, R&R) with PI decision gates. |
 | `/lab [task]` | Convene 5 parallel personas to explore a topic, critique a design, analyze results, review a draft, or triage referee feedback. |
+| `/econ [design \| task]` | Run causal inference, panel econometrics, field-experiment analysis, and empirical data pipelines in Python (`pyfixest`, `linearmodels`) and R (`fixest`, `did`, `rdrobust`, `ivDiag`, `fwildclusterboot`) with locked JSON + LaTeX outputs. |
 | `/draft [section] [ask]` | Write clean first drafts from notes or locked results using `STYLE.md`, section templates, venue exemplars, and genre playbooks (`ml`, `behavioral`, `general-science`, `management-econ`). |
 | `/polish [mode \| file]` | Revise existing LaTeX/Markdown manuscripts: resolve `% @comment` / `<!-- @comment -->` notes into `notes/comments.jsonl`, audit against venue exemplars and standard field terminology, propagate renames, and run a fresh PI-eye self-audit. |
 | `/figures [figure \| script]` | Design and regenerate publication figures (Matplotlib SVG/PDF, TikZ), inspect rendered PDF pages for print-scale legibility, and sync titles and captions. |
