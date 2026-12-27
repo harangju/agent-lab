@@ -6,6 +6,7 @@ Operational rules for agents working in `agent-lab` and across projects using it
 - **Strongest-rival pilot before scaling:** Before scaling any new method or after any architecture/framing pivot, check recent literature and run a cheap 1-seed pilot against the strongest published rival (never only a weak/strawman control); proactively suggest `/lab critique` after pivots and major re-runs.
 - **Unmodified-base significance & subgroup checks:** Never claim a headline win without verifying statistical significance against the unmodified base model (not just a degraded control), inspecting disaggregated subgroup/per-family breakdowns for hidden floor collapses, and accounting for all completed null external runs.
 - **Halt when fixes erode claims:** If a bug fix or re-run weakens headline numbers, stop and surface the broken claim immediately rather than polishing prose or tables around it.
+- **Pre-checked handoffs (review once):** Before handing a deliverable (manuscript edit, figure, analysis, or UI) back to the PI, run its tests/linters and inspect the rendered output (compiled PDF pages or live view) yourself so the PI reviews once on substance, never as your compiler or visual QA.
 
 ## Skimmable Structured Writing
 - **Cohesive TL;DR:** Open logs, `CONTEXT.md`, reports, and summaries with 2–3 plain-English sentences of unbroken prose (never sentence-per-bullet narrative fragments).
